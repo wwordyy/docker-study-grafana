@@ -1,0 +1,35 @@
+version: '3'
+
+services:
+  prometheus:
+      image: prom/prometheus:latest
+      volumes: 
+          - ./prometheus:/etc/prometheus/
+      command:
+          - --config.file=/etc/prometheus/prometheus.yml
+      ports:
+          - 9090:9090
+      restart: always
+      environment:
+          - TZ=Europe/Moscow
+      networks:
+          - monitoring_system
+  grafana:
+      image: grafana/grafana:latest
+      user: root
+      depends_on:
+          - prometheus
+      ports:
+          - 3000:3000
+      volumes:
+          - ./grafana:/var/lib/grafana
+          - ./grafana/provisioning/:/etc/grafana/provisioning/
+      restart: always
+      environment:
+          - TZ=Europe/Moscow
+      networks:
+          - monitoring_system
+
+
+networks:
+  monitoring_system:
